@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <title>DISPATCH</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      font-family: "Inter", Arial, sans-serif;
+      color: #ffffff;
+      background:
+        linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.75)),
+        url("m2-res_1080p.jpg");
+      background-size: cover;
+      background-position: center;
+      overflow: hidden;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: inherit;
+      animation: slowMove 30s linear infinite;
+      z-index: -1;
+    }
+
+    @keyframes slowMove {
+      from { transform: scale(1); }
+      to { transform: scale(1.05); }
+    }
+
+    /* === TEXTO PRINCIPAL (SEM CAIXA) === */
+    .container {
+      position: absolute;
+      top: 18%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 900px;
+      text-align: left;
+      pointer-events: none;
+    }
+
+    h1 {
+      letter-spacing: 6px;
+      font-size: 46px;
+      margin-bottom: 18px;
+      text-shadow: 0 8px 25px rgba(0,0,0,0.85);
+    }
+
+    #text {
+      font-size: 18px;
+      line-height: 1.7;
+      letter-spacing: 0.6px;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.9);
+      white-space: pre-wrap;
+      max-width: 760px;
+    }
+
+    /* === ESCOLHAS COMO LEGENDA === */
+    #choices {
+      position: fixed;
+      bottom: 50px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 900px;
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      z-index: 10;
+    }
+
+    .choice {
+      flex: 1;
+      padding: 14px 18px;
+      font-size: 15px;
+      background: rgba(0,0,0,0.55);
+      border: none;
+      border-radius: 999px;
+      color: #ffffff;
+      cursor: pointer;
+      transition: 0.25s;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+    }
+
+    .choice:hover {
+      background: rgba(255,255,255,0.15);
+      transform: translateY(-2px);
+    }
+
+    #qrcode {
+      display: none;
+      position: fixed;
+      bottom: 120px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+    }
+
+    #qrcode p {
+      margin-bottom: 10px;
+      text-shadow: 0 2px 10px black;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h1>DISPATCH</h1>
+    <div id="text"></div>
+  </div>
+
+  <div id="choices"></div>
+
+  <div id="qrcode">
+    <p>Acesso externo liberado</p>
+    <div id="qr"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+
+  <script>
+    const scenes = {
+      start: {
+        text: "Sistema online. Um sinal foi detectado. Você não deveria estar aqui.",
+        choices: [
+          { text: "Confirmar presença", next: "confirm" },
+          { text: "Ignorar o sistema", next: "ignore" }
+        ]
+      },
+
+      confirm: {
+        text: "Presença confirmada. DISPATCH agora observa suas decisões.",
+        choices: [
+          { text: "Aceitar monitoramento", next: "accept" },
+          { text: "Questionar a origem do sistema", next: "question" }
+        ]
+      },
+
+      ignore: {
+        text: "Ignorar não é uma opção. O sistema já iniciou o protocolo.",
+        choices: [
+          { text: "Confirmar presença", next: "confirm" }
+        ]
+      },
+
+      accept: {
+        text: "Obediência registrada. Cada escolha será analisada.",
+        choices: [
+          { text: "Continuar", next: "end" }
+        ]
+      },
+
+      question: {
+        text: "Curiosidade registrada. O sistema aprende com resistência.",
+        choices: [
+          { text: "Continuar", next: "end" }
+        ]
+      },
+
+      end: {
+        text: "Introdução concluída. Informações adicionais disponíveis.",
+        choices: []
+      }
+    };
+
+    const textEl = document.getElementById("text");
+    const choicesEl = document.getElementById("choices");
+    const qrBox = document.getElementById("qrcode");
+
+    function typeText(text, callback) {
+      textEl.innerText = "";
+      let i = 0;
+
+      const interval = setInterval(() => {
+        textEl.innerText += text[i];
+        i++;
+
+        if (i >= text.length) {
+          clearInterval(interval);
+          if (callback) callback();
+        }
+      }, 28);
+    }
+
+    function loadScene(scene) {
+      choicesEl.innerHTML = "";
+
+      typeText(scenes[scene].text, () => {
+        if (scene === "end") {
+          choicesEl.innerHTML = "";
+          qrBox.style.display = "block";
+
+          new QRCode(document.getElementById("qr"), {
+            text: "file:///C:/Users/wey/Downloads/Nova%20pasta%20(4)/DOCTYPE.html",
+            width: 160,
+            height: 160
+          });
+          return;
+        }
+
+        scenes[scene].choices.forEach(choice => {
+          const btn = document.createElement("button");
+          btn.className = "choice";
+          btn.innerText = choice.text;
+          btn.onclick = () => loadScene(choice.next);
+          choicesEl.appendChild(btn);
+        });
+      });
+    }
+
+    loadScene("start");
+  </script>
+
+</body>
+</html>
